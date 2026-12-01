@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test_technical_code</title>
+    <!-- tailwindcss -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+</head>
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen">
+    
+    <input type="text" id="inputField" placeholder="Input Angka" class="border border-gray-300 rounded py-2 px-4 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    
+    <div class="flex gap-4 mt-4">
+        <button id="TriangleButton" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Generate Segitiga</button>
+        <button id="GanjilButton" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">Generate Ganjil</button>
+        <button id="PrimaButton" class="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded">Generate Prima</button>
+    </div>
+
+
+    <h1 id="output" class="text-xl font-bold mt-4 ">Result:</h1>
+    <div id="result" class="mt-4 min-h-[200px] min-w-[450px] border border-gray-300 rounded py-2 px-4"></div>
+    
+    <script>
+        //validasi input
+        function validateInput(rawValue) {
+            const value = rawValue.trim();
+
+            if (value === '') {
+                return { valid: false, 
+                         message: 'Input tidak boleh kosong!' 
+                };
+            }
+
+            if (!/^\d+$/.test(value)) {
+                return { valid: false, 
+                         message: 'Input harus berupa angka!' 
+                };
+            }
+
+            return { valid: true, value: Number(value) };
+        }
+
+        //ajax
+        async function sendAjax(endpoint) {
+            const inputValue = document.getElementById('inputField').value;
+            const resultBox = document.getElementById('result');
+            
+            const check =validateInput(inputValue);
+            if (!check.valid) {
+                resultBox.className = 'text-red-500';
+                resultBox.textContent = check.message;
+                return;
+            }
+
+            resultBox.className = '';
+            resultBox.textContent = 'Loading...';
+
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ number: check.value })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+                resultBox.innerHTML = data.result;
+            } catch (error) {
+                resultBox.className = 'text-red-500';
+                resultBox.textContent = 'Terjadi kesalahan saat memproses data';
+                console.error('Fetch Error:', error);
+            }
+        }
+
+        //event listener
+        document.getElementById('TriangleButton').addEventListener('click', () => {
+            sendAjax('/api/triangle');
+        });
+
+        document.getElementById('GanjilButton').addEventListener('click', () => {
+            sendAjax('/api/odd');
+        });
+
+        document.getElementById('PrimaButton').addEventListener('click', () => {
+            sendAjax('/api/prime');
+        });
+    </script>
+
+</body>
+</html>
