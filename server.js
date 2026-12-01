@@ -20,7 +20,7 @@ function validateInput(input) {
     if(trimed === '') {
         return { valid: false, message: 'Input cannot be empty' };
     }
-    if (!/^\d+$/.test(input)) {
+    if (!/^\d+$/.test(trimed)) {
         return { valid: false, message: 'Input must be a number' };
     }
     if (!/^[1-9][0-9]*$/.test(input)) {
@@ -53,26 +53,28 @@ app.post('/api/triangle', (req, res) => {
 
 //generate Ganjil
 app.post('/api/odd', (req, res) => {
-    const check = validateInput(req.body.input);
+    const check = validateNumberManual(req.body.number);
     if (!check.valid) {
-        return res.status(400).json({ success: false, message: check.message });
+    return res.status(400).json({ success: false, message: check.message });
     }
-    
-    const str = check.value;
+
+    const max = check.value;
     const result = [];
 
-    for (let i=0; i < str.length; i++) {
-        if (i % 2 !== 0) {
-            result.push(str[i]);
-        }
+    for (let i = 1; i <= max; i += 2) {
+        result.push(i);
     }
-    return res.json({success: true, data: result.join(', ')});
+
+    return res.json({
+        success: true,
+        data: result.length > 0 ? result.join(', ') : 'Tidak ada bilangan ganjil'
+    });
 });
 
 //generate prima
 function isPrime(num) {
-    if (num <= 1) return false;
-    for (let i = 2; i <= Math.sqrt(num); i++) {
+    if (num < 2) return false;
+    for (let i = 2; i * i <= num; i++) {
         if (num % i === 0) return false;
     }
     return true;
@@ -84,15 +86,18 @@ app.post('/api/prime', (req, res) => {
         return res.status(400).json({ success: false, message: check.message });
     }
 
-    const str = check.value;
+    const max = check.value;
     const result = [];
 
-    for (let i=0; i < str.length; i++) {
-        if (isPrime(str[i])) {
-            result.push(str[i]);
+    for (let i = 2; i <= max; i++) {
+        if (isPrime(i)) {
+            result.push(i);
         }
     }
-    return res.json({success: true, data: result.join(', ')});
+    return res.json({
+        success: true,
+        data: result.length > 0 ? result.join(', ') : 'Tidak ada bilangan prima'
+    });
 });
 
 

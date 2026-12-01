@@ -63,7 +63,7 @@
                     headers: {
                         'Content-Type': 'application/json'
                     },
-                    body: JSON.stringify({ number: check.value })
+                    body: JSON.stringify({ input: check.value })
                 });
 
                 if (!response.ok) {
@@ -71,7 +71,7 @@
                 }
 
                 const data = await response.json();
-                resultBox.innerHTML = data.result;
+                resultBox.innerHTML = data.data;
             } catch (error) {
                 resultBox.className = 'text-red-500';
                 resultBox.textContent = 'Terjadi kesalahan saat memproses data';
